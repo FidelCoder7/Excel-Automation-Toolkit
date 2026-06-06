@@ -1,6 +1,6 @@
 import pandas as pd
 
-from openpyxl import load_workbook as ws
+from openpyxl import load_workbook 
 from openpyxl.styles import (
     Font,
     PatternFill,
@@ -9,7 +9,80 @@ from openpyxl.styles import (
     Side
 )
 
+#Load Data
 
+df = pd.read_excel(
+    "data/raw/sales_data.xlsx"
+)
+
+
+# KPIs
+total_revenue = df["Revenue"].sum()
+
+average_revenue = df["Revenue"].mean()
+
+transactions = len(df)
+
+
+top_product = (
+    df.groupby("Product")["Revenue"]
+    .sum()
+    .idxmax()
+)
+
+
+top_region = (
+    df.groupby("Region")["Revenue"]
+    .sum()
+    .idxmax()
+)
+
+# Create summary
+summary = pd.DataFrame({
+    "Metric": [
+        "Total Revenue",
+        "Average Revenue",
+        "Transactions",
+        "Top Product",
+        "Top Region"   
+    ],
+    "Value": [
+        total_revenue,
+        average_revenue,
+        transactions,
+        top_product,
+        top_region
+
+    ]
+})
+
+
+# Export workbook
+with pd.ExcelWriter(
+    "data/processed/automated_report.xlsx",
+    engine="openpyxl"
+) as writer:
+
+    df.to_excel(
+        writer,
+        sheet_name="Raw Data",
+        index=False
+    )
+
+    summary.to_excel(
+        writer,
+        sheet_name="Summary",
+        index=False
+    )
+
+# Load workbook for formatting
+wb = load_workbook(
+    "data/processed/automated_report.xlsx"
+)
+
+ws = wb["Summary"]
+
+# Formatting
 header_font = Font(
     bold=True
 )
@@ -44,8 +117,9 @@ for row in ws.iter_rows():
         cell.border = thin_border
 
 
-for cell in ws["E"][1:]:
-    cell.number_format = '"KSh" #,##0'
+
+ws["B2"].number_format = '"KSh" #,##0'
+ws["B3"].number_format = '"KSh" #,##0'
 
 
 for column in ws.columns:
@@ -66,31 +140,17 @@ for column in ws.columns:
         column_letter
     ].width = max_length + 3
 
-
-
-
-df = pd.read_excel(
-    "data/raw/sales_data.xlsx"
+wb.save(
+    "data/processed/automated_report.xlsx"
 )
 
 
-total_revenue = df["Revenue"].sum()
-
-average_revenue = df["Revenue"].mean()
-
-transactions = len(df)
-
-
-top_product = (
-    df.groupby("Product")["Revenue"]
-    .sum()
-    .idxmax()
-)
+print("Workbook loaded...")
+print("KPIs calculated...")
+print("Summary sheet created...")
+print("Formatting applied...")
+print("Report exported successfully.")
 
 
-top_region = (
-    df.groupby("Region")["Revenue"]
-    .sum()
-    .idxmax()
-)
+
 
