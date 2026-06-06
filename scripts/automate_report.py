@@ -1,4 +1,6 @@
-from openpyxl import load_workbook
+import pandas as pd
+
+from openpyxl import load_workbook as ws
 from openpyxl.styles import (
     Font,
     PatternFill,
@@ -65,7 +67,7 @@ for column in ws.columns:
     ].width = max_length + 3
 
 
-import pandas as pd
+
 
 df = pd.read_excel(
     "data/raw/sales_data.xlsx"
