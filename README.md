@@ -28,7 +28,7 @@ The goal is to eliminate repetitive manual reporting tasks while ensuring consis
 * Calculates business KPIs
 * Creates summary sheets
 * Generates dashboard worksheets
-* Produces management-ready reports
+* Produces management-ready reports.
 
 ### Excel Formatting
 
